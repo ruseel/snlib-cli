@@ -1,5 +1,5 @@
 ///|
-test "blank credentials and search keywords fail validation" {
+async test "blank credentials and search keywords fail validation" {
   for
     input in [
       "{\"user_id\":\"\",\"password\":\"p\"}", "{\"user_id\":\"u\",\"password\":\"   \"}",
@@ -16,7 +16,7 @@ test "blank credentials and search keywords fail validation" {
 }
 
 ///|
-test "search pagination must be positive and defaults still work" {
+async test "search pagination must be positive and defaults still work" {
   for
     input in [
       "{\"keyword\":\"moon\",\"page\":0}", "{\"keyword\":\"moon\",\"page\":-1}",
@@ -43,7 +43,7 @@ test "search pagination must be positive and defaults still work" {
 }
 
 ///|
-test "future sessions fail CLI preflight" {
+async test "future sessions fail CLI preflight" {
   let session : @model.Session = {
     patron_id: "fictional",
     authenticated_at_ms: 2000UL,

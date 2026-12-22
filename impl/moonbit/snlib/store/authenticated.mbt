@@ -31,7 +31,7 @@ fn valid_cookie_records(cookies : Array[String]) -> Bool {
 }
 
 ///|
-pub fn save_authenticated_at(
+pub async fn save_authenticated_at(
   path : String,
   value : AuthenticatedSession,
 ) -> Bool {
@@ -58,9 +58,9 @@ pub fn save_authenticated_at(
 }
 
 ///|
-pub fn load_authenticated_at(path : String) -> AuthenticatedSession? {
-  guard @fs.path_exists(path) else { return None }
-  let input = @fs.read_file_to_string(path) catch { _ => return None }
+pub async fn load_authenticated_at(path : String) -> AuthenticatedSession? {
+  guard @afs.exists(path) else { return None }
+  let input = @afs.read_text(path) catch { _ => return None }
   let json = @json.parse(input) catch { _ => return None }
   let decoded : AuthenticatedWire? = try @json.from_json(json) catch {
     _ => None
@@ -89,7 +89,7 @@ pub fn load_authenticated_at(path : String) -> AuthenticatedSession? {
 }
 
 ///|
-pub fn save_authenticated(value : AuthenticatedSession) -> Bool {
+pub async fn save_authenticated(value : AuthenticatedSession) -> Bool {
   match session_path() {
     Some(path) => save_authenticated_at(path, value)
     None => false
@@ -97,7 +97,7 @@ pub fn save_authenticated(value : AuthenticatedSession) -> Bool {
 }
 
 ///|
-pub fn load_authenticated() -> AuthenticatedSession? {
+pub async fn load_authenticated() -> AuthenticatedSession? {
   match session_path() {
     Some(path) => load_authenticated_at(path)
     None => None
@@ -105,7 +105,7 @@ pub fn load_authenticated() -> AuthenticatedSession? {
 }
 
 ///|
-pub fn invalidate_session(now_ms : UInt64) -> Bool {
+pub async fn invalidate_session(now_ms : UInt64) -> Bool {
   save_session({
     patron_id: "",
     authenticated_at_ms: now_ms,

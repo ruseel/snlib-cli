@@ -1,7 +1,7 @@
 ///|
-pub fn search_books(
+pub async fn search_books(
   input : @model.SearchBooksInput,
-  transport : (@remote.HttpRequest) -> @remote.HttpResponse raise @remote.TransportError,
+  transport : async (@remote.HttpRequest) -> @remote.HttpResponse raise @remote.TransportError,
 ) -> @model.CommandResult {
   match @remote.search_books(input, transport) {
     Success(catalogue) =>

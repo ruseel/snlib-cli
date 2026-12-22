@@ -350,12 +350,12 @@ fn known_command(command : String) -> Bool {
 }
 
 ///|
-fn run_internal(
+async fn run_internal(
   command : String,
   input : String,
   session : @model.Session?,
   now_ms : UInt64,
-  transport : ((@remote.HttpRequest) -> @remote.HttpResponse raise @remote.TransportError)?,
+  transport : (async (@remote.HttpRequest) -> @remote.HttpResponse raise @remote.TransportError)?,
 ) -> @model.CommandResult {
   if command == "help" || command == "--help" {
     return @model.command_result(Ok, "usage", usage)
@@ -401,7 +401,7 @@ fn run_internal(
 }
 
 ///|
-pub fn run(
+pub async fn run(
   command : String,
   input : String,
   session : @model.Session?,
@@ -411,12 +411,12 @@ pub fn run(
 }
 
 ///|
-pub fn run_with_transport(
+pub async fn run_with_transport(
   command : String,
   input : String,
   session : @model.Session?,
   now_ms : UInt64,
-  transport : (@remote.HttpRequest) -> @remote.HttpResponse raise @remote.TransportError,
+  transport : async (@remote.HttpRequest) -> @remote.HttpResponse raise @remote.TransportError,
 ) -> @model.CommandResult {
   run_internal(command, input, session, now_ms, Some(transport))
 }

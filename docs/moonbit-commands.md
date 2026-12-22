@@ -1,21 +1,21 @@
-# Native MoonBit commands
+# MoonBit commands
 
-The native CLI executes all advertised commands. Input is exactly one JSON object
+The CLI executes all advertised commands. Input is exactly one JSON object
 on stdin; output is one JSON envelope with `outcome`, `code`, `message`, and
 typed `data`. Field names use snake_case. Inspect the envelope: command failures
 currently do not set a nonzero process exit code.
 
-The published `impl/skills/snlib-cli/scripts/snlib-cli.sh` downloads and runs a
-version-pinned, checksum-verified native binary from GitHub Releases. It requires
-Bash, curl, a SHA-256 tool, and the libcurl runtime—not MoonBit or a compiler.
-See [native releases](native-releases.md) for supported platforms and publishing.
+The CLI is a MoonBit Wasm package run with moonx:
+`moonx ruseel/snlib-cli/cmd/snlib-cli@0.2.0 -- <command>`. The published
+`impl/skills/snlib-cli/scripts/snlib-cli.sh` launcher runs the pinned
+coordinate from `references/moonx-package.txt`; it requires Bash and MoonBit.
 
-For source development, build with `moon -C impl/moonbit build --target native`
-(requires MoonBit, a C compiler, and libcurl headers/library; run
-`moon -C impl/moonbit update` once for a fresh registry). Then set
-`SNLIB_CLI_BINARY` to the absolute path of
-`impl/moonbit/_build/native/debug/build/cmd/snlib-cli/snlib-cli.exe`
-to run the launcher without downloading a release.
+For source development, run `moon -C impl/moonbit update` once for a fresh
+registry, then build with `moon -C impl/moonbit build --target wasm` and run
+`moonrun impl/moonbit/_build/wasm/debug/build/cmd/snlib-cli/snlib-cli.wasm <command>`.
+The same code also builds natively (`--target native`). Publishing a new
+version is `moon -C impl/moonbit publish` (mooncakes) plus
+`scripts/clawhub-release.bb publish --version VERSION` for the skill.
 
 ## Authentication and discovery
 
@@ -28,7 +28,7 @@ to run the launcher without downloading a release.
 
 ## Account queries
 
-All require a native cookie-bearing session:
+All require a cookie-bearing session:
 
 | Command | Input | Result data |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ Preparation verifies that the returned form is for the requested book.
 An empty request can inspect form defaults. Submission requires title, author,
 publisher, valid manage code, contact email, valid phone, and explicit
 `smsReceiptYn:"Y"` consent. Price, if supplied, must be digits.
-The native command extracts only the hope-book form, preserves hidden defaults,
+The command extracts only the hope-book form, preserves hidden defaults,
 respects checked controls, and handles textarea/select values.
 Snake/hyphen aliases such as `publish_year`, `hand_phone`, and
 `sms_receipt_yn` are accepted inside `request`.
@@ -114,8 +114,8 @@ Cookies are bound to `SNLIB_BASE_URL`; changing the origin requires new login.
 All account queries and request commands detect rejected sessions, invalidate
 them, and persist refreshed cookies after completed operations without extending
 the original three-hour TTL. Future login timestamps are rejected.
-Legacy Clojure EDN sessions are left untouched and cannot authenticate the native
-CLI; log in with the native command once.
+Legacy Clojure EDN sessions are left untouched and cannot authenticate the
+CLI; log in once with this CLI.
 
 - Missing/expired session: `session-missing` / `session-expired`.
 - Wrong server: `session-origin-mismatch`.
@@ -126,20 +126,23 @@ CLI; log in with the native command once.
 - Failed confirmation: `<command>-submit-failed`.
 - Persistence failure: `session-save-failed`.
 
-Network timeout, TLS verification, redirect limits, body size limits, and
-cookie handling come from the libcurl adapter. No live account was used during
+Network timeout (30s), TLS verification, redirect limits (GET only, max 5,
+no HTTPS downgrade), the 8 MiB body limit, cookie jar rules and
+`https_proxy`/`http_proxy`/`no_proxy` handling are implemented in
+`snlib/http_session` on top of `moonbitlang/core/async/http`. No live account was used during
 implementation; fixtures and local HTTP tests cannot establish compatibility
 with future website changes.
 
 ## Offline validation
 
 ```bash
-moon -C impl/moonbit check --target native
+moon -C impl/moonbit check --target wasm
+moon -C impl/moonbit test --target wasm
 moon -C impl/moonbit test --target native
-moon -C impl/moonbit build --target native
-python3 test/moonbit-native-cli/test-moonbit-http.py
-python3 test/moonbit-native-cli/test-moonbit-commands.py
-python3 test/moonbit-native-cli/test-moonbit-regressions.py
+moon -C impl/moonbit build --target wasm
+python3 test/moonbit-wasm-cli/test-moonbit-http.py
+python3 test/moonbit-wasm-cli/test-moonbit-commands.py
+python3 test/moonbit-wasm-cli/test-moonbit-regressions.py
 python3 test/skill-sh-test/test-skill-launcher.py
 python3 test/skill-sh-test/test-release.py
 ```

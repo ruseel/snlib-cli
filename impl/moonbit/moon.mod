@@ -1,12 +1,16 @@
 name = "ruseel/snlib-cli"
 
-version = "0.1.0"
+version = "0.2.0"
 
 license = "MIT"
 
-description = "Native MoonBit foundation for the Seongnam Library CLI."
+readme = "README.md"
 
-preferred_target = "native"
+repository = "https://github.com/ruseel/snlib-cli"
+
+description = "Seongnam Library CLI in MoonBit; run with moonx (Wasm) or natively."
+
+preferred_target = "wasm"
 
 import {
   "mizchi/crater-dom@0.19.3",

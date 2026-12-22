@@ -6,9 +6,9 @@ import {
 }
 
 // Values
-pub fn exchange(@remote.HttpRequest, Array[String], base_url? : String) -> Exchange raise @remote.TransportError
+pub async fn exchange(@remote.HttpRequest, Array[String], base_url? : String) -> Exchange raise @remote.TransportError
 
-pub fn send(@remote.HttpRequest, base_url? : String) -> @remote.HttpResponse raise @remote.TransportError
+pub async fn send(@remote.HttpRequest, base_url? : String) -> @remote.HttpResponse raise @remote.TransportError
 
 // Errors
 

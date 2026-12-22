@@ -3,16 +3,13 @@ import {
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
-  "moonbitlang/x/fs",
+  "moonbitlang/core/async/fs" @afs,
 }
 
-supported_targets = "native"
+supported_targets = "native+wasm"
 
 import {
   "moonbitlang/core/env",
   "moonbitlang/x/fs",
+  "moonbitlang/core/async",
 } for "test"
-
-options(
-  "native-stub": [ "store_native.c" ],
-)

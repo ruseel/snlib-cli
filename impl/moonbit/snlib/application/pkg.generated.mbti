@@ -7,15 +7,15 @@ import {
 }
 
 // Values
-pub fn account_query(String, @model.CommandInput, (@remote.HttpRequest) -> @remote.HttpResponse raise @remote.TransportError) -> @model.CommandResult
+pub async fn account_query(String, @model.CommandInput, async (@remote.HttpRequest) -> @remote.HttpResponse raise @remote.TransportError) -> @model.CommandResult
 
-pub fn login(@model.LoginInput, (@remote.HttpRequest) -> @remote.HttpResponse raise @remote.TransportError) -> @model.CommandResult
+pub async fn login(@model.LoginInput, async (@remote.HttpRequest) -> @remote.HttpResponse raise @remote.TransportError) -> @model.CommandResult
 
-pub fn my_info((@remote.HttpRequest) -> @remote.HttpResponse raise @remote.TransportError) -> @model.CommandResult
+pub async fn my_info(async (@remote.HttpRequest) -> @remote.HttpResponse raise @remote.TransportError) -> @model.CommandResult
 
-pub fn search_books(@model.SearchBooksInput, (@remote.HttpRequest) -> @remote.HttpResponse raise @remote.TransportError) -> @model.CommandResult
+pub async fn search_books(@model.SearchBooksInput, async (@remote.HttpRequest) -> @remote.HttpResponse raise @remote.TransportError) -> @model.CommandResult
 
-pub fn submit_request(String, @model.CommandInput, (@remote.HttpRequest) -> @remote.HttpResponse raise @remote.TransportError) -> @model.CommandResult
+pub async fn submit_request(String, @model.CommandInput, async (@remote.HttpRequest) -> @remote.HttpResponse raise @remote.TransportError) -> @model.CommandResult
 
 // Errors
 

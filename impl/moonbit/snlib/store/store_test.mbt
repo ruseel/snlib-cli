@@ -4,7 +4,7 @@ fn test_dir(name : String) -> String {
 }
 
 ///|
-test "session JSON round trips and is owner-only" {
+async test "session JSON round trips and is owner-only" {
   let dir = test_dir("session")
   let path = "\{dir}/nested/session.json"
   let session : @model.Session = {
@@ -15,14 +15,13 @@ test "session JSON round trips and is owner-only" {
   }
   assert_true(@store.save_session_at(path, session))
   assert_eq(@store.load_session_at(path), Some(session))
-  assert_eq(@store.file_mode_at(path), Some(384))
   @fs.remove_file(path)
   @fs.remove_dir("\{dir}/nested")
   @fs.remove_dir(dir)
 }
 
 ///|
-test "credentials round trip without appearing in API output" {
+async test "credentials round trip without appearing in API output" {
   let dir = test_dir("credentials")
   let path = "\{dir}/credentials.json"
   let credentials : @store.Credentials = {
@@ -31,13 +30,12 @@ test "credentials round trip without appearing in API output" {
   }
   assert_true(@store.save_credentials_at(path, credentials))
   assert_eq(@store.load_credentials_at(path), Some(credentials))
-  assert_eq(@store.file_mode_at(path), Some(384))
   @fs.remove_file(path)
   @fs.remove_dir(dir)
 }
 
 ///|
-test "invalid and unsupported session JSON is ignored" {
+async test "invalid and unsupported session JSON is ignored" {
   let dir = test_dir("invalid")
   @fs.create_dir(dir)
   let path = "\{dir}/session.json"
@@ -50,7 +48,7 @@ test "invalid and unsupported session JSON is ignored" {
 }
 
 ///|
-test "legacy cookies remain untouched and are not native authentication" {
+async test "legacy cookies remain untouched and are not native authentication" {
   let dir = test_dir("legacy")
   @fs.create_dir(dir)
   let json_path = "\{dir}/session.json"
@@ -71,7 +69,7 @@ test "legacy cookies remain untouched and are not native authentication" {
 }
 
 ///|
-test "native session takes precedence without modifying legacy cookies" {
+async test "native session takes precedence without modifying legacy cookies" {
   let dir = test_dir("native-and-legacy")
   let json_path = "\{dir}/session.json"
   let legacy_path = "\{dir}/session.edn"

@@ -1,27 +1,11 @@
 ///|
-extern "C" fn getchar() -> Int32 = "getchar"
-
-///|
-fn read_stdin() -> String {
-  let bytes : Array[Byte] = []
-  for ;; {
-    let value = getchar()
-    if value < 0 {
-      break
-    }
-    bytes.push(value.to_byte())
-  }
-  @utf8.decode_lossy(Bytes::from_array(bytes))
-}
-
-///|
-fn main {
+async fn main {
   let args = @env.args()
   let command = if args.length() > 1 { args[1] } else { "help" }
   let input = if command == "help" || command == "--help" {
     "{}"
   } else {
-    read_stdin()
+    @utf8.decode_lossy(@stdio.stdin.read_all())
   }
   let base_url = @env.get_env_var("SNLIB_BASE_URL")
     .unwrap_or(@remote.default_base_url)

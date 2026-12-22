@@ -29,9 +29,9 @@ pub(all) suberror CommandRemoteError {
 }
 
 ///|
-fn checked_request(
+async fn checked_request(
   request : HttpRequest,
-  transport : (HttpRequest) -> HttpResponse raise TransportError,
+  transport : async (HttpRequest) -> HttpResponse raise TransportError,
 ) -> String raise CommandRemoteError {
   let response = transport(request) catch {
     Failed(_) => raise RequestFailure(Network("HTTP request failed."))
@@ -62,9 +62,9 @@ fn[T] parsed(
 }
 
 ///|
-pub fn account_query(
+pub async fn account_query(
   input : @model.CommandInput,
-  transport : (HttpRequest) -> HttpResponse raise TransportError,
+  transport : async (HttpRequest) -> HttpResponse raise TransportError,
 ) -> @model.CommandData raise CommandRemoteError {
   let path = match input {
     LoanStatus(_) => login_verify_path

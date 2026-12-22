@@ -1,5 +1,5 @@
 ///|
-test "login follows the Clojure three-request contract and verifies authentication" {
+async test "login follows the Clojure three-request contract and verifies authentication" {
   let requests : Array[@remote.HttpRequest] = []
   let result = @remote.login({ user_id: "reader", password: "dummy-secret", }, request => {
     requests.push(request)
@@ -27,7 +27,7 @@ test "login follows the Clojure three-request contract and verifies authenticati
 }
 
 ///|
-test "HTTP 200 alone never establishes authentication" {
+async test "HTTP 200 alone never establishes authentication" {
   let unknown = @remote.login({ user_id: "reader", password: "dummy", }, _ => {
     status: 200,
     body: "<html>HTTP 200</html>",
@@ -41,7 +41,7 @@ test "HTTP 200 alone never establishes authentication" {
 }
 
 ///|
-test "login failures do not expose transport details or secrets" {
+async test "login failures do not expose transport details or secrets" {
   let result = @remote.login({ user_id: "reader", password: "dummy-secret", }, _ => {
     raise @remote.Failed("accidental dummy-secret / private cookie")
   })
@@ -49,7 +49,7 @@ test "login failures do not expose transport details or secrets" {
 }
 
 ///|
-test "account retrieval distinguishes rejection HTTP errors and parse errors" {
+async test "account retrieval distinguishes rejection HTTP errors and parse errors" {
   assert_eq(
     @remote.my_info(_ => { status: 401, body: "denied", }),
     AccountLoggedOut,

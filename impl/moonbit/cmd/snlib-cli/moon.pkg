@@ -6,12 +6,9 @@ import {
   "ruseel/snlib-cli/snlib/remote",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
+  "moonbitlang/core/async/stdio",
 }
 
-supported_targets = "native"
+supported_targets = "native+wasm"
 
 pkgtype(kind: "executable")
-
-options(
-  link: { "native": { "cc-link-flags": "-lcurl" } },
-)

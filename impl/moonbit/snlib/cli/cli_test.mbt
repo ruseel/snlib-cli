@@ -9,7 +9,7 @@ fn active_session() -> @model.Session {
 }
 
 ///|
-test "missing and expired sessions have distinct requires-login codes" {
+async test "missing and expired sessions have distinct requires-login codes" {
   let missing = @cli.run("my-info", "{}", None, 2000UL)
   assert_eq(missing.outcome, RequiresLogin)
   assert_eq(missing.code, "session-missing")
@@ -26,7 +26,7 @@ test "missing and expired sessions have distinct requires-login codes" {
 }
 
 ///|
-test "login and search are exempt from session preflight" {
+async test "login and search are exempt from session preflight" {
   let login = @cli.run(
     "login",
     "{\"user_id\":\"u\",\"password\":\"p\"}",
@@ -47,7 +47,7 @@ test "login and search are exempt from session preflight" {
 }
 
 ///|
-test "JSON envelope and malformed input are stable" {
+async test "JSON envelope and malformed input are stable" {
   inspect(
     @cli.render(
       @model.command_result(RequiresLogin, "session-missing", "login"),
@@ -63,7 +63,7 @@ test "JSON envelope and malformed input are stable" {
 }
 
 ///|
-test "search CLI renders fixture result as structured JSON data" {
+async test "search CLI renders fixture result as structured JSON data" {
   let html = @fs.read_file_to_string(
     "../../test/fixtures/snlib/search-books/hope-book-target.html",
   )

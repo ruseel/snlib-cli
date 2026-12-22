@@ -45,9 +45,9 @@ fn account_request(
 }
 
 ///|
-pub fn login(
+pub async fn login(
   input : @model.LoginInput,
-  transport : (HttpRequest) -> HttpResponse raise TransportError,
+  transport : async (HttpRequest) -> HttpResponse raise TransportError,
 ) -> LoginStatus {
   let page = transport(account_request(login_page_path, Get, login_page_path)) catch {
     Failed(_) =>
@@ -102,8 +102,8 @@ pub fn login(
 }
 
 ///|
-pub fn my_info(
-  transport : (HttpRequest) -> HttpResponse raise TransportError,
+pub async fn my_info(
+  transport : async (HttpRequest) -> HttpResponse raise TransportError,
 ) -> AccountResult {
   let response = transport(
     account_request(my_info_path, Get, "/intro/main/index.do"),

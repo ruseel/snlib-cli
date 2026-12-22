@@ -13,20 +13,17 @@ skill-enabled assistant. With the ClawHub CLI:
 clawhub install snlib-cli
 ```
 
-The skill downloads the appropriate native CLI on first use, verifies its
-checksum, and caches it. You do not need build tools or this repository to use.
+The CLI is a MoonBit program compiled to Wasm and run with
+[moonx](https://www.moonbitlang.com/download):
+`moonx ruseel/snlib-cli/cmd/snlib-cli@0.2.0 -- <command>`. The skill launcher
+runs the pinned package version for you.
 
 ### Requirements
 
-- macOS on Apple Silicon, or glibc Linux on x86-64/ARM64.
-- Bash, curl, and either `sha256sum` or `shasum`.
-- The system libcurl runtime. On Debian/Ubuntu, install `libcurl4` or
-  `libcurl4t64`, as appropriate for your distribution.
-- Network access to GitHub for the first download and to `snlib.go.kr` for
-  library operations.
-
-Linux builds target Ubuntu 22.04 (x86-64) and Ubuntu 24.04 (ARM64).
-Intel Macs, Windows, and Alpine/musl are not supported by the prebuilt binaries.
+- Bash and MoonBit (for `moonx`), on any platform MoonBit supports.
+- Network access to the Mooncakes registry for the first moonx run and to
+  `snlib.go.kr` for library operations. `https_proxy`/`http_proxy` and
+  `no_proxy` environment variables are honored.
 
 ## What you can ask
 
@@ -106,11 +103,8 @@ For command inputs and available workflows, see the
 ## Troubleshooting
 
 - **Session missing, expired, or rejected:** log in again using your private file.
-- **Download failed:** check access to GitHub and retry.
-- **Checksum mismatch:** do not run the downloaded file. Reinstall the trusted
-  skill or remove the corrupted cached binary and retry.
-- **Unsupported platform or missing runtime library:** check the requirements
-  above; the skill does not build a binary on your machine.
+- **moonx not found / package download failed:** install MoonBit and check
+  access to the Mooncakes registry, then retry.
 - **Library request failed:** do not assume it succeeded. The service may be
   unavailable or its pages may have changed.
 - **Submission error:** check your interlibrary-loan or hope-book request status

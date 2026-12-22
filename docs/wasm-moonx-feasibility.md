@@ -1,5 +1,10 @@
 # Wasm / moonx feasibility (2026-12-22)
 
+> Implemented later the same day: the boundaries were rewritten on core
+> async APIs, CI/native releases were removed, and the launcher now runs
+> the pinned mooncakes package with moonx. This document is kept as the
+> record of the analysis that led there.
+
 Question: can snlib-cli be compiled to Wasm and run with `moonx` instead of
 shipping per-platform native binaries?
 

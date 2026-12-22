@@ -9,7 +9,7 @@ fn response(body : String) -> @remote.HttpResponse {
 }
 
 ///|
-test "fixture transport preserves Clojure catalogue contract" {
+async test "fixture transport preserves Clojure catalogue contract" {
   let html = fixture("search-books/interloan-target.html")
   let result = @application.search_books(
     @model.search_books_input("삼국지 1", per_page=20),
@@ -33,7 +33,7 @@ test "fixture transport preserves Clojure catalogue contract" {
 }
 
 ///|
-test "valid empty catalogue is successful" {
+async test "valid empty catalogue is successful" {
   let result = @application.search_books(
     @model.search_books_input("missing", page=4),
     _ => {
@@ -52,7 +52,7 @@ test "valid empty catalogue is successful" {
 }
 
 ///|
-test "application exposes stable remote error codes" {
+async test "application exposes stable remote error codes" {
   let input = @model.search_books_input("moonbit")
   let network = @application.search_books(input, _ => {
     raise @remote.Failed("offline")

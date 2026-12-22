@@ -1,7 +1,7 @@
 ///|
-pub fn login(
+pub async fn login(
   input : @model.LoginInput,
-  transport : (@remote.HttpRequest) -> @remote.HttpResponse raise @remote.TransportError,
+  transport : async (@remote.HttpRequest) -> @remote.HttpResponse raise @remote.TransportError,
 ) -> @model.CommandResult {
   match @remote.login(input, transport) {
     LoginSuccess =>
@@ -32,8 +32,8 @@ pub fn login(
 }
 
 ///|
-pub fn my_info(
-  transport : (@remote.HttpRequest) -> @remote.HttpResponse raise @remote.TransportError,
+pub async fn my_info(
+  transport : async (@remote.HttpRequest) -> @remote.HttpResponse raise @remote.TransportError,
 ) -> @model.CommandResult {
   match @remote.my_info(transport) {
     AccountInfo(info) =>

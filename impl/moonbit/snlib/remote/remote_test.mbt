@@ -4,7 +4,7 @@ fn value(request : @remote.HttpRequest, key : String) -> Array[String] {
 }
 
 ///|
-test "search request matches Clojure endpoint defaults and headers" {
+async test "search request matches Clojure endpoint defaults and headers" {
   let request = @remote.build_search_request(
     @model.search_books_input("삼국지"),
   )
@@ -31,7 +31,7 @@ test "search request matches Clojure endpoint defaults and headers" {
 }
 
 ///|
-test "search request preserves explicit paging and repeated library values" {
+async test "search request preserves explicit paging and repeated library values" {
   let request = @remote.build_search_request(
     @model.search_books_input(
       "moonbit",
@@ -51,7 +51,7 @@ test "search request preserves explicit paging and repeated library values" {
 }
 
 ///|
-test "transport and HTTP failures remain distinct" {
+async test "transport and HTTP failures remain distinct" {
   let input = @model.search_books_input("moonbit")
   let network = @remote.search_books(input, _ => raise @remote.Failed("offline"))
   assert_eq(network, Failure(Network("offline")))
@@ -62,7 +62,7 @@ test "transport and HTTP failures remain distinct" {
 }
 
 ///|
-test "malformed search HTML is a parse failure" {
+async test "malformed search HTML is a parse failure" {
   let result = @remote.search_books(@model.search_books_input("moonbit"), _ => {
     (
       { status: 200, body: "<html><body>broken</body></html>", } :

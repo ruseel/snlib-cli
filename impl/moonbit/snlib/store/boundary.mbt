@@ -24,29 +24,49 @@ struct CredentialsWire {
 }
 
 ///|
-#borrow(path, content)
-extern "C" fn secure_write_native(
-  path : Bytes,
-  path_len : Int32,
-  content : Bytes,
-  content_len : Int32,
-) -> Int32 = "snlib_store_secure_write"
-
-///|
-#borrow(path)
-extern "C" fn file_mode_native(path : Bytes, path_len : Int32) -> Int32 = "snlib_store_file_mode"
-
-///|
-fn secure_write(path : String, content : String) -> Bool {
-  let path_bytes = @utf8.encode(path)
-  let content_bytes = @utf8.encode(content)
-  secure_write_native(
-    path_bytes,
-    path_bytes.length(),
-    content_bytes,
-    content_bytes.length(),
-  ) ==
-  0
+/// Write `content` to `path` atomically with owner-only permissions:
+/// parent directories are created 0700, the file is written to a
+/// temporary sibling created 0600, synced, then renamed over `path`.
+async fn secure_write(path : String, content : String) -> Bool {
+  try {
+    let parts = path.split("/").to_array()
+    let mut prefix = if path.has_prefix("/") { "" } else { "." }
+    for index, part in parts {
+      if index == parts.length() - 1 || part.is_empty() {
+        continue
+      }
+      prefix = prefix + "/" + part.to_owned()
+      if !@afs.exists(prefix) {
+        @afs.mkdir(prefix, permission=0o700)
+      }
+    }
+    let suffix = match @env.rand(8) {
+      Some(bytes) =>
+        bytes.to_array().map(byte => byte.to_int().to_string()).join("-")
+      None => @env.now().to_string()
+    }
+    let temporary = "\{path}.tmp.\{suffix}"
+    try {
+      @afs.write_binary(
+        temporary,
+        @utf8.encode(content),
+        create_mode=CreateNew,
+        permission=0o600,
+        sync=Full,
+      )
+      @afs.rename(temporary, path, replace=true)
+      true
+    } catch {
+      _ => {
+        @afs.remove(temporary, allow_missing=true) catch {
+          _ => ()
+        }
+        false
+      }
+    }
+  } catch {
+    _ => false
+  }
 }
 
 ///|
@@ -68,7 +88,7 @@ pub fn credentials_path() -> String? {
 }
 
 ///|
-pub fn save_session_at(path : String, session : @model.Session) -> Bool {
+pub async fn save_session_at(path : String, session : @model.Session) -> Bool {
   let status = match session.status {
     Active => "active"
     Expired => "expired"
@@ -90,9 +110,9 @@ pub fn save_session_at(path : String, session : @model.Session) -> Bool {
 }
 
 ///|
-pub fn load_session_at(path : String) -> @model.Session? {
-  guard @fs.path_exists(path) else { return None }
-  let input = @fs.read_file_to_string(path) catch { _ => return None }
+pub async fn load_session_at(path : String) -> @model.Session? {
+  guard @afs.exists(path) else { return None }
+  let input = @afs.read_text(path) catch { _ => return None }
   let json = @json.parse(input) catch { _ => return None }
   let decoded : SessionWire? = try @json.from_json(json) catch {
     _ => None
@@ -122,7 +142,7 @@ pub fn load_session_at(path : String) -> @model.Session? {
 ///|
 /// Legacy EDN cookies cannot be represented by this metadata-only store.
 /// Retain this compatibility entry point, but never migrate or delete legacy data.
-pub fn load_session_with_legacy_at(
+pub async fn load_session_with_legacy_at(
   json_path : String,
   _legacy_path : String,
 ) -> @model.Session? {
@@ -130,7 +150,10 @@ pub fn load_session_with_legacy_at(
 }
 
 ///|
-pub fn save_credentials_at(path : String, credentials : Credentials) -> Bool {
+pub async fn save_credentials_at(
+  path : String,
+  credentials : Credentials,
+) -> Bool {
   secure_write(
     path,
     Json::object({
@@ -142,7 +165,7 @@ pub fn save_credentials_at(path : String, credentials : Credentials) -> Bool {
 }
 
 ///|
-pub fn save_session(session : @model.Session) -> Bool {
+pub async fn save_session(session : @model.Session) -> Bool {
   match session_path() {
     Some(path) => save_session_at(path, session)
     None => false
@@ -150,7 +173,7 @@ pub fn save_session(session : @model.Session) -> Bool {
 }
 
 ///|
-pub fn save_credentials(credentials : Credentials) -> Bool {
+pub async fn save_credentials(credentials : Credentials) -> Bool {
   match credentials_path() {
     Some(path) => save_credentials_at(path, credentials)
     None => false
@@ -158,9 +181,9 @@ pub fn save_credentials(credentials : Credentials) -> Bool {
 }
 
 ///|
-pub fn load_credentials_at(path : String) -> Credentials? {
-  guard @fs.path_exists(path) else { return None }
-  let input = @fs.read_file_to_string(path) catch { _ => return None }
+pub async fn load_credentials_at(path : String) -> Credentials? {
+  guard @afs.exists(path) else { return None }
+  let input = @afs.read_text(path) catch { _ => return None }
   let json = @json.parse(input) catch { _ => return None }
   let decoded : CredentialsWire? = try @json.from_json(json) catch {
     _ => None
@@ -172,7 +195,7 @@ pub fn load_credentials_at(path : String) -> Credentials? {
 }
 
 ///|
-pub fn load_credentials() -> Credentials? {
+pub async fn load_credentials() -> Credentials? {
   match credentials_path() {
     Some(path) => load_credentials_at(path)
     None => None
@@ -180,20 +203,9 @@ pub fn load_credentials() -> Credentials? {
 }
 
 ///|
-pub fn load_session() -> @model.Session? {
+pub async fn load_session() -> @model.Session? {
   match session_path() {
     Some(path) => load_session_at(path)
     None => None
-  }
-}
-
-///|
-pub fn file_mode_at(path : String) -> Int32? {
-  let bytes = @utf8.encode(path)
-  let mode = file_mode_native(bytes, bytes.length())
-  if mode < 0 {
-    None
-  } else {
-    Some(mode)
   }
 }

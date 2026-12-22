@@ -1,10 +1,9 @@
 import {
   "ruseel/snlib-cli/snlib/remote",
   "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/http",
 }
 
-supported_targets = "native"
-
-options(
-  "native-stub": [ "http_native.c" ],
-)
+supported_targets = "native+wasm"

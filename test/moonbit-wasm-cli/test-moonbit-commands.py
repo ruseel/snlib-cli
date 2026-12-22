@@ -9,7 +9,7 @@ import unittest
 from http.server import ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
-spec = importlib.util.spec_from_file_location("native_http", Path(__file__).with_name("test-moonbit-http.py"))
+spec = importlib.util.spec_from_file_location("wasm_http", Path(__file__).with_name("test-moonbit-http.py"))
 http = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(http)
 FIXTURES = http.ROOT / "test/fixtures/snlib"
@@ -129,10 +129,10 @@ class CommandHandler(http.Handler):
             self.command_response(self.path, body)
 
 
-class CommandsTest(http.NativeCliTest):
+class CommandsTest(http.WasmCliTest):
     @classmethod
     def setUpClass(cls):
-        subprocess.run(["moon", "-C", "impl/moonbit", "build", "--target", "native"], cwd=http.ROOT, check=True)
+        subprocess.run(["moon", "-C", "impl/moonbit", "build", "--target", "wasm"], cwd=http.ROOT, check=True)
         cls.server = ThreadingHTTPServer(("127.0.0.1", 0), CommandHandler)
         cls.server.mode = "fixture"
         cls.server.requests, cls.server.forms = [], []

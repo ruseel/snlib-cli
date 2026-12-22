@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Offline native CLI/HTTP integration tests. Run: python3 test/moonbit-native-cli/test-moonbit-http.py
+"""Offline Wasm CLI/HTTP integration tests (moonrun). Run: python3 test/moonbit-wasm-cli/test-moonbit-http.py
 
-Requires moon, a C compiler, libcurl development files, and optionally openssl
+Requires moon/moonrun, and optionally openssl
 (for the untrusted TLS certificate test). No library account or live server used.
 """
 
@@ -20,7 +20,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
-BINARY = ROOT / "impl/moonbit/_build/native/debug/build/cmd/snlib-cli/snlib-cli.exe"
+WASM = ROOT / "impl/moonbit/_build/wasm/debug/build/cmd/snlib-cli/snlib-cli.wasm"
+CLI = ["moonrun", str(WASM), "--"]
 FIXTURE = (ROOT / "test/fixtures/snlib/search-books/interloan-target.html").read_bytes()
 EMPTY = "<html><p class='rtitle'><strong class='themeFC'>0건</strong></p><ul class='resultList imageType'></ul></html>".encode("utf-8")
 ACCOUNT = (ROOT / "test/fixtures/snlib/my-info/page.html").read_bytes()
@@ -162,10 +163,10 @@ def start_server(context=None):
     return server, thread
 
 
-class NativeCliTest(unittest.TestCase):
+class WasmCliTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        subprocess.run(["moon", "-C", "impl/moonbit", "build", "--target", "native"], cwd=ROOT, check=True)
+        subprocess.run(["moon", "-C", "impl/moonbit", "build", "--target", "wasm"], cwd=ROOT, check=True)
         cls.server, cls.thread = start_server()
 
     @classmethod
@@ -184,12 +185,14 @@ class NativeCliTest(unittest.TestCase):
     def tearDown(self):
         self.home.cleanup()
 
-    def run_cli(self, payload=None, base_url=None, raw=None, command="search-books", config_dir=None):
+    def run_cli(self, payload=None, base_url=None, raw=None, command="search-books", config_dir=None, env_extra=None):
         env = dict(os.environ, HOME=self.home.name, XDG_CONFIG_HOME=config_dir or self.home.name,
                    NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost",
                    SNLIB_BASE_URL=base_url or f"http://127.0.0.1:{self.server.server_port}/")
+        if env_extra:
+            env.update(env_extra)
         completed = subprocess.run(
-            [str(BINARY), command],
+            CLI + [command],
             input=raw if raw is not None else json.dumps(payload if payload is not None else
                   ({"keyword": "삼국지 1"} if command == "search-books" else {})),
             text=True, capture_output=True, env=env, timeout=40, check=True,
@@ -200,7 +203,7 @@ class NativeCliTest(unittest.TestCase):
         return json.loads(completed.stdout)
 
 
-class NativeHttpTest(NativeCliTest):
+class WasmHttpTest(WasmCliTest):
     def test_fixture_and_request_contract(self):
         keyword = "삼국지 & +/?#"
         result = self.run_cli({"keyword": keyword, "manage_codes": ["MG", "MB"],
@@ -309,7 +312,7 @@ class NativeHttpTest(NativeCliTest):
                 thread.join()
 
 
-class NativeAccountTest(NativeCliTest):
+class WasmAccountTest(WasmCliTest):
     def login(self, **kwargs):
         return self.run_cli({"user_id": "fixture-reader", "password": DUMMY_PASSWORD},
                             command="login", **kwargs)
@@ -465,6 +468,109 @@ class NativeAccountTest(NativeCliTest):
         blocked = Path(self.home.name) / "not-a-directory"
         blocked.write_text("file")
         self.assertEqual(self.login(config_dir=str(blocked))["code"], "session-save-failed")
+
+
+class ConnectProxy:
+    """Minimal HTTP CONNECT proxy recording requests, for proxy env tests."""
+
+    def __init__(self):
+        self.requests = []
+        self.listener = socket.socket()
+        self.listener.bind(("127.0.0.1", 0))
+        self.listener.listen(5)
+        self.port = self.listener.getsockname()[1]
+        self.thread = threading.Thread(target=self.serve, daemon=True)
+        self.thread.start()
+
+    def serve(self):
+        while True:
+            try:
+                client, _ = self.listener.accept()
+            except OSError:
+                return
+            threading.Thread(target=self.handle, args=(client,), daemon=True).start()
+
+    def handle(self, client):
+        try:
+            data = b""
+            while b"\r\n\r\n" not in data:
+                chunk = client.recv(4096)
+                if not chunk:
+                    return
+                data += chunk
+            head, _, rest = data.partition(b"\r\n\r\n")
+            lines = head.decode("iso-8859-1").split("\r\n")
+            self.requests.append(lines)
+            method, target = lines[0].split(" ")[:2]
+            assert method == "CONNECT", lines[0]
+            host, _, port = target.rpartition(":")
+            upstream = socket.create_connection((host, int(port)), timeout=10)
+            client.sendall(b"HTTP/1.1 200 Connection Established\r\n\r\n")
+            if rest:
+                upstream.sendall(rest)
+            def relay(source, sink):
+                try:
+                    while True:
+                        chunk = source.recv(65536)
+                        if not chunk:
+                            break
+                        sink.sendall(chunk)
+                except OSError:
+                    pass
+                finally:
+                    try:
+                        sink.shutdown(socket.SHUT_WR)
+                    except OSError:
+                        pass
+            threading.Thread(target=relay, args=(client, upstream), daemon=True).start()
+            relay(upstream, client)
+        except (OSError, AssertionError, ValueError):
+            pass
+        finally:
+            client.close()
+
+    def close(self):
+        self.listener.close()
+
+
+class WasmProxyTest(WasmCliTest):
+    def test_http_proxy_env_with_auth_and_no_proxy_bypass(self):
+        proxy = ConnectProxy()
+        self.addCleanup(proxy.close)
+        env = {
+            "http_proxy": f"http://proxy-user:proxy-pass@127.0.0.1:{proxy.port}",
+            "https_proxy": f"http://127.0.0.1:{proxy.port}",
+            "NO_PROXY": "", "no_proxy": "",
+        }
+        result = self.run_cli(env_extra=env)
+        self.assertEqual(result["outcome"], "ok")
+        self.assertEqual(len(proxy.requests), 1)
+        self.assertTrue(proxy.requests[0][0].startswith(
+            f"CONNECT 127.0.0.1:{self.server.server_port} "))
+        self.assertIn("Proxy-Authorization: Basic cHJveHktdXNlcjpwcm94eS1wYXNz",
+                      proxy.requests[0])
+        # no_proxy bypasses the proxy for the same target.
+        proxy.requests.clear()
+        result = self.run_cli(env_extra={**env, "no_proxy": "127.0.0.1"})
+        self.assertEqual(result["outcome"], "ok")
+        self.assertEqual(proxy.requests, [])
+
+    def test_https_proxy_env_is_used_for_https(self):
+        proxy = ConnectProxy()
+        self.addCleanup(proxy.close)
+        # Plain HTTP server behind an https:// URL: TLS must fail, but only
+        # after a CONNECT through the https_proxy.
+        result = self.run_cli(
+            base_url=f"https://127.0.0.1:{self.server.server_port}",
+            env_extra={
+                "https_proxy": f"http://127.0.0.1:{proxy.port}",
+                "http_proxy": "http://127.0.0.1:1",
+                "NO_PROXY": "", "no_proxy": "",
+            })
+        self.assertEqual(result["code"], "http-request-failed")
+        self.assertEqual(len(proxy.requests), 1)
+        self.assertTrue(proxy.requests[0][0].startswith(
+            f"CONNECT 127.0.0.1:{self.server.server_port} "))
 
 
 if __name__ == "__main__":

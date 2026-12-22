@@ -3,4 +3,8 @@ import {
   "ruseel/snlib-cli/snlib/model",
 }
 
-supported_targets = "native"
+supported_targets = "native+wasm"
+
+import {
+  "moonbitlang/core/async",
+} for "test"

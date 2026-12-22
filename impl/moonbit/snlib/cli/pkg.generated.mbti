@@ -12,9 +12,9 @@ pub fn preflight(String, @model.Session?, UInt64) -> @model.CommandResult?
 
 pub fn render(@model.CommandResult) -> String
 
-pub fn run(String, String, @model.Session?, UInt64) -> @model.CommandResult
+pub async fn run(String, String, @model.Session?, UInt64) -> @model.CommandResult
 
-pub fn run_with_transport(String, String, @model.Session?, UInt64, (@remote.HttpRequest) -> @remote.HttpResponse raise @remote.TransportError) -> @model.CommandResult
+pub async fn run_with_transport(String, String, @model.Session?, UInt64, async (@remote.HttpRequest) -> @remote.HttpResponse raise @remote.TransportError) -> @model.CommandResult
 
 pub let usage : String
 

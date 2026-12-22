@@ -103,9 +103,9 @@ fn validate_hope(
 }
 
 ///|
-pub fn submit_request(
+pub async fn submit_request(
   input : @model.CommandInput,
-  transport : (HttpRequest) -> HttpResponse raise TransportError,
+  transport : async (HttpRequest) -> HttpResponse raise TransportError,
 ) -> @model.SubmissionData raise CommandRemoteError {
   let (payload, page_path, submit_path, submit, success_token) = match input {
     InterloanRequest(options) => {

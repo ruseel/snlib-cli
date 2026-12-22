@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""Offline process and native-store regressions. Requires moon, cc, and Python 3."""
+"""Offline process and store regressions. Requires moon/moonrun and Python 3."""
 import json
 import os
 from pathlib import Path
-import shlex
 import subprocess
 import tempfile
 import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-BINARY = ROOT / "impl/moonbit/_build/native/debug/build/cmd/snlib-cli/snlib-cli.exe"
+WASM = ROOT / "impl/moonbit/_build/wasm/debug/build/cmd/snlib-cli/snlib-cli.wasm"
+CLI = ["moonrun", str(WASM), "--"]
 
 
-class NativeCliTest(unittest.TestCase):
+class WasmCliTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         subprocess.run(
-            ["moon", "-C", str(ROOT / "impl/moonbit"), "build", "--target", "native"],
+            ["moon", "-C", str(ROOT / "impl/moonbit"), "build", "--target", "wasm"],
             check=True,
         )
 
@@ -36,7 +36,7 @@ class NativeCliTest(unittest.TestCase):
 
     def run_cli(self, command, payload="{}"):
         result = subprocess.run(
-            [str(BINARY), command], input=payload, text=True,
+            CLI + [command], input=payload, text=True,
             capture_output=True, env=self.env, cwd=self.home, check=True,
         )
         return json.loads(result.stdout)
@@ -77,27 +77,6 @@ class NativeCliTest(unittest.TestCase):
             with self.subTest(command=command, payload=payload):
                 result = self.run_cli(command, payload)
                 self.assertEqual(result["code"], "invalid-command-input")
-
-
-class NativeStoreTest(unittest.TestCase):
-    def test_sync_failure_closes_descriptor_and_preserves_original(self):
-        moon_home = Path(os.environ.get("MOON_HOME", Path.home() / ".moon"))
-        with tempfile.TemporaryDirectory(prefix="snlib-store-failure-") as tmp:
-            tmp = Path(tmp)
-            executable = tmp / "store-sync-failure"
-            subprocess.run(
-                shlex.split(os.environ.get("CC", "cc")) + [
-                    "-Wall", "-Wextra", "-Werror",
-                    "-I", str(moon_home / "include"), "-I", str(ROOT),
-                    str(ROOT / "test/native/store_sync_failure.c"),
-                    "-o", str(executable),
-                ], check=True,
-            )
-            target = tmp / "session.json"
-            target.write_text("original")
-            subprocess.run([str(executable), str(target)], check=True)
-            self.assertEqual(target.read_text(), "original")
-            self.assertEqual(list(tmp.glob("session.json.tmp.*")), [])
 
 
 if __name__ == "__main__":

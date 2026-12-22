@@ -107,9 +107,9 @@ pub fn build_search_request(input : @model.SearchBooksInput) -> HttpRequest {
 }
 
 ///|
-pub fn search_books(
+pub async fn search_books(
   input : @model.SearchBooksInput,
-  transport : (HttpRequest) -> HttpResponse raise TransportError,
+  transport : async (HttpRequest) -> HttpResponse raise TransportError,
 ) -> SearchResult {
   let response = transport(build_search_request(input)) catch {
     Failed(message) => return Failure(Network(message))
