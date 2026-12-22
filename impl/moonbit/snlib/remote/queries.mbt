@@ -20,12 +20,13 @@ pub let basket_main_path : String = "/intro/menu/10057/program/30018/mypage/bask
 pub let basket_books_path : String = "/intro/menu/10057/program/30018/mypage/basketGroupBookList.do"
 
 ///|
+#derive(Eq, Debug)
 pub(all) suberror CommandRemoteError {
   SessionRejected
   RequestFailure(RemoteError)
   InvalidPayload(String)
   SubmissionRejected(String)
-} derive(Eq, Debug)
+}
 
 ///|
 fn checked_request(

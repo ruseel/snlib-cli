@@ -1,37 +1,40 @@
 ///|
+#derive(Eq, Debug)
 pub(all) struct Credentials {
   user_id : String
   password : String
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(FromJson)
 struct SessionWire {
-  version : Int
+  version : Int32
   patron_id : String
   authenticated_at_ms : Double
   remembered : Bool
   status : String
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct CredentialsWire {
-  version : Int
+  version : Int32
   user_id : String
   password : String
-} derive(FromJson)
+}
 
 ///|
 #borrow(path, content)
 extern "C" fn secure_write_native(
   path : Bytes,
-  path_len : Int,
+  path_len : Int32,
   content : Bytes,
-  content_len : Int,
-) -> Int = "snlib_store_secure_write"
+  content_len : Int32,
+) -> Int32 = "snlib_store_secure_write"
 
 ///|
 #borrow(path)
-extern "C" fn file_mode_native(path : Bytes, path_len : Int) -> Int = "snlib_store_file_mode"
+extern "C" fn file_mode_native(path : Bytes, path_len : Int32) -> Int32 = "snlib_store_file_mode"
 
 ///|
 fn secure_write(path : String, content : String) -> Bool {
@@ -110,7 +113,7 @@ pub fn load_session_at(path : String) -> @model.Session? {
   }
   Some({
     patron_id: wire.patron_id,
-    authenticated_at_ms: UInt64::trunc_double(wire.authenticated_at_ms),
+    authenticated_at_ms: wire.authenticated_at_ms.to_uint64(),
     remembered: wire.remembered,
     status,
   })
@@ -165,7 +168,7 @@ pub fn load_credentials_at(path : String) -> Credentials? {
     wire => Some(wire)
   }
   guard decoded is Some(wire) && wire.version == 1 else { return None }
-  Some({ user_id: wire.user_id, password: wire.password })
+  Some({ user_id: wire.user_id, password: wire.password, })
 }
 
 ///|
@@ -185,7 +188,7 @@ pub fn load_session() -> @model.Session? {
 }
 
 ///|
-pub fn file_mode_at(path : String) -> Int? {
+pub fn file_mode_at(path : String) -> Int32? {
   let bytes = @utf8.encode(path)
   let mode = file_mode_native(bytes, bytes.length())
   if mode < 0 {

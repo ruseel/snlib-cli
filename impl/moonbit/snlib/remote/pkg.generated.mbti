@@ -54,58 +54,67 @@ pub let search_path : String
 pub fn submit_request(@model.CommandInput, (HttpRequest) -> HttpResponse raise TransportError) -> @model.SubmissionData raise CommandRemoteError
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror CommandRemoteError {
   SessionRejected
   RequestFailure(RemoteError)
   InvalidPayload(String)
   SubmissionRejected(String)
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror TransportError {
   Failed(String)
-} derive(Eq, @debug.Debug)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum AccountResult {
   AccountInfo(@model.MyInfoData)
   AccountLoggedOut
   AccountFailure(RemoteError)
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum HttpMethod {
   Get
   Post(Map[String, String])
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct HttpRequest {
   verb : HttpMethod
   base_url : String
   path : String
   query : Map[String, Array[String]]
   headers : Map[String, String]
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct HttpResponse {
-  status : Int
+  status : Int32
   body : String
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum LoginStatus {
   LoginSuccess
   LoginRejected
   LoginFailure(RemoteError)
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RemoteError {
   Network(String)
-  HttpStatus(Int)
+  HttpStatus(Int32)
   Parse(String)
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SearchResult {
   Success(@model.CatalogueSearch)
   Failure(RemoteError)
-} derive(Eq, @debug.Debug)
+}
 
 // Type aliases
 

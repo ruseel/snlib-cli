@@ -12,7 +12,7 @@ pub fn config_dir() -> String?
 
 pub fn credentials_path() -> String?
 
-pub fn file_mode_at(String) -> Int?
+pub fn file_mode_at(String) -> Int32?
 
 pub fn invalidate_session(UInt64) -> Bool
 
@@ -47,22 +47,27 @@ pub fn session_path() -> String?
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct AuthenticatedSession {
   session : @model.Session
   base_url : String
   cookies : Array[String]
-} derive(Eq, @debug.Debug)
+}
 
-type AuthenticatedWire derive(@json.FromJson)
+#derive(@json.FromJson)
+type AuthenticatedWire
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Credentials {
   user_id : String
   password : String
-} derive(Eq, @debug.Debug)
+}
 
-type CredentialsWire derive(@json.FromJson)
+#derive(@json.FromJson)
+type CredentialsWire
 
-type SessionWire derive(@json.FromJson)
+#derive(@json.FromJson)
+type SessionWire
 
 // Type aliases
 

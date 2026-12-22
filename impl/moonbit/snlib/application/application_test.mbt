@@ -5,7 +5,7 @@ fn fixture(path : String) -> String raise {
 
 ///|
 fn response(body : String) -> @remote.HttpResponse {
-  { status: 200, body }
+  { status: 200, body, }
 }
 
 ///|
@@ -60,7 +60,7 @@ test "application exposes stable remote error codes" {
   assert_eq(network.outcome, RemoteError)
   assert_eq(network.code, "http-request-failed")
   let http = @application.search_books(input, _ => {
-    ({ status: 429, body: "slow down" } : @remote.HttpResponse)
+    ({ status: 429, body: "slow down", } : @remote.HttpResponse)
   })
   assert_eq(http.outcome, RemoteError)
   assert_eq(http.code, "search-request-failed")

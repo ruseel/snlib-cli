@@ -2,14 +2,14 @@
 #borrow(url, headers, form, cookies)
 extern "C" fn request_native(
   url : Bytes,
-  url_len : Int,
+  url_len : Int32,
   headers : Bytes,
-  headers_len : Int,
+  headers_len : Int32,
   form : Bytes,
-  form_len : Int,
-  is_post : Int,
+  form_len : Int32,
+  is_post : Int32,
   cookies : Bytes,
-  cookies_len : Int,
+  cookies_len : Int32,
 ) -> Bytes = "snlib_http_request"
 
 ///|
@@ -23,7 +23,7 @@ fn percent_encode(value : String) -> String {
   let hex : Array[Char] = [
     '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F',
   ]
-  let result = StringBuilder::new()
+  let result = StringBuilder()
   for byte in @utf8.encode(value) {
     let value = byte.to_int()
     if (value >= 65 && value <= 90) ||
@@ -185,5 +185,5 @@ pub fn exchange(
     .filter(line => !line.is_empty())
     .map(line => line.to_owned())
     .to_array()
-  { response: { status, body }, cookies: exported }
+  { response: { status, body, }, cookies: exported, }
 }

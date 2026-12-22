@@ -2,7 +2,7 @@
 pub(all) struct BasketGroup {
   key : String?
   name : String?
-  count : Int?
+  count : Int32?
 }
 
 ///|
@@ -50,7 +50,7 @@ pub fn extract_basket_group(
       .map(child => decimal(text(child)))
     None => None
   }
-  { key, name, count }
+  { key, name, count, }
 }
 
 ///|

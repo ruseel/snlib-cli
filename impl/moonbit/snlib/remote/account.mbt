@@ -11,18 +11,20 @@ pub let login_verify_path : String = "/intro/menu/10060/program/30019/mypage/loa
 pub let my_info_path : String = "/intro/menu/10055/program/30017/mypage/myInfo.do"
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum LoginStatus {
   LoginSuccess
   LoginRejected
   LoginFailure(RemoteError)
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum AccountResult {
   AccountInfo(@model.MyInfoData)
   AccountLoggedOut
   AccountFailure(RemoteError)
-} derive(Eq, Debug)
+}
 
 ///|
 fn account_request(

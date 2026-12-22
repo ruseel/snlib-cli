@@ -1,8 +1,9 @@
 ///|
+#derive(Eq, Debug)
 pub(all) suberror CodeError {
   InvalidManageCode(String)
   InvalidLibraryCode(String)
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn normalize_manage_code(value : String) -> String {

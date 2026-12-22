@@ -9,14 +9,14 @@ pub fn login(
         Ok,
         "login-ok",
         "Authentication confirmed.",
-        data=LoginResult({ authenticated: true, user_id: input.user_id }),
+        data=LoginResult({ authenticated: true, user_id: input.user_id, }),
       )
     LoginRejected =>
       @model.command_result(
         RequiresLogin,
         "login-rejected",
         "Authentication was rejected.",
-        data=LoginResult({ authenticated: false, user_id: input.user_id }),
+        data=LoginResult({ authenticated: false, user_id: input.user_id, }),
       )
     LoginFailure(Network(message)) =>
       @model.command_result(RemoteError, "http-request-failed", message)

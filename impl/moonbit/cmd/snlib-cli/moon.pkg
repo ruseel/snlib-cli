@@ -4,7 +4,6 @@ import {
   "ruseel/snlib-cli/snlib/http_session",
   "ruseel/snlib-cli/snlib/model",
   "ruseel/snlib-cli/snlib/remote",
-  "moonbitlang/core/ref",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
 }

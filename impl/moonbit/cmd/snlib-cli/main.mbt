@@ -1,5 +1,5 @@
 ///|
-extern "C" fn getchar() -> Int = "getchar"
+extern "C" fn getchar() -> Int32 = "getchar"
 
 ///|
 fn read_stdin() -> String {
@@ -42,7 +42,7 @@ fn main {
   }
   let session = matching.map(value => value.session)
   // New login and public search never inherit another patron's cookies.
-  let cookies = @ref.new(
+  let cookies = Ref(
     if authenticated_command {
       matching.map(value => value.cookies).unwrap_or([])
     } else {

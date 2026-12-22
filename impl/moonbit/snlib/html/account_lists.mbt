@@ -23,7 +23,7 @@ fn article_rows(
 }
 
 ///|
-fn list_count(root : @dom.Element, fallback : Int) -> Int {
+fn list_count(root : @dom.Element, fallback : Int32) -> Int32 {
   descendants(root, e => has_class(e, "boardFilter"))
   .iter()
   .flat_map(e => descendants(e, child => has_class(child, "themeFC")).iter())
@@ -86,7 +86,7 @@ pub fn extract_loan_history(
     }
     item
   })
-  { loans, count: list_count(root, loans.length()) }
+  { loans, count: list_count(root, loans.length()), }
 }
 
 ///|
@@ -106,7 +106,7 @@ pub fn extract_reservations(
     }
     item
   })
-  { reservations, count: list_count(root, reservations.length()) }
+  { reservations, count: list_count(root, reservations.length()), }
 }
 
 ///|
@@ -129,7 +129,7 @@ pub fn extract_interloan_status(
     }
     item
   })
-  { requests, count: list_count(root, requests.length()) }
+  { requests, count: list_count(root, requests.length()), }
 }
 
 ///|
@@ -148,7 +148,7 @@ pub fn extract_hope_book_list(
     }
     item
   })
-  { items, count: list_count(root, items.length()) }
+  { items, count: list_count(root, items.length()), }
 }
 
 ///|

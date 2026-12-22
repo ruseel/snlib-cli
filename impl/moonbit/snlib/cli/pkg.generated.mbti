@@ -21,19 +21,26 @@ pub let usage : String
 // Errors
 
 // Types and methods
-type BasketWire derive(@json.FromJson)
+#derive(@json.FromJson)
+type BasketWire
 
-type DetailWire derive(@json.FromJson)
+#derive(@json.FromJson)
+type DetailWire
 
-type HopeWire derive(@json.FromJson)
+#derive(@json.FromJson)
+type HopeWire
 
-type InterloanWire derive(@json.FromJson)
+#derive(@json.FromJson)
+type InterloanWire
 
-type LoanStatusWire derive(@json.FromJson)
+#derive(@json.FromJson)
+type LoanStatusWire
 
-type LoginWire derive(@json.FromJson)
+#derive(@json.FromJson)
+type LoginWire
 
-type SearchWire derive(@json.FromJson)
+#derive(@json.FromJson)
+type SearchWire
 
 // Type aliases
 

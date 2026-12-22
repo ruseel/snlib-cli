@@ -2,27 +2,31 @@
 pub let usage : String = "usage: snlib-cli <command>\nstdin: one JSON object\ncommands: login, search-books, loan-status, hope-book-request, interloan-request, interlibrary-loan-request, my-info, loan-history, reservation-status, interloan-status, hope-book-list, hope-book-detail, basket-list"
 
 ///|
+#derive(FromJson)
 struct LoginWire {
   user_id : String?
   password : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct SearchWire {
   keyword : String?
   manage_codes : Array[String]?
-  page : Int?
-  per_page : Int?
+  page : Int32?
+  per_page : Int32?
   sort : String?
   order : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct LoanStatusWire {
   include_history : Bool?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct InterloanWire {
   manage_code : String?
   reg_no : String?
@@ -31,24 +35,27 @@ struct InterloanWire {
   user_key : String?
   appendix_apply_yn : String?
   submit : Bool?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct HopeWire {
   manage_code : String?
   request : Map[String, String]?
   submit : Bool?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct DetailWire {
   rec_key : String?
-} derive(FromJson)
+}
 
 ///|
+#derive(FromJson)
 struct BasketWire {
   group_key : String?
-} derive(FromJson)
+}
 
 ///|
 fn outcome_name(outcome : @model.Outcome) -> String {
@@ -195,15 +202,15 @@ fn validate_input(command : String, json : Json) -> @model.CommandInput? {
   match command {
     "login" =>
       match (decode(json) : LoginWire?) {
-        Some({ user_id: Some(user_id), password: Some(password) }) if user_id.trim() !=
+        Some({ user_id: Some(user_id), password: Some(password), }) if user_id.trim() !=
           "" &&
-          password.trim() != "" => Some(@model.Login({ user_id, password }))
+          password.trim() != "" => Some(@model.Login({ user_id, password, }))
         _ => None
       }
     "search-books" =>
       match (decode(json) : SearchWire?) {
         Some(
-          { keyword: Some(keyword), manage_codes, page, per_page, sort, order }
+          { keyword: Some(keyword), manage_codes, page, per_page, sort, order, },
         ) => {
           guard keyword.trim() != "" else { None }
           let page = page.unwrap_or(1)
@@ -265,7 +272,7 @@ fn validate_input(command : String, json : Json) -> @model.CommandInput? {
             user_key,
             appendix_apply_yn,
             submit,
-          }
+          },
         ) else {
         None
       }
@@ -302,7 +309,7 @@ fn validate_input(command : String, json : Json) -> @model.CommandInput? {
     "hope-book-list" => Some(@model.HopeBookList)
     "hope-book-detail" =>
       match (decode(json) : DetailWire?) {
-        Some({ rec_key: Some(rec_key) }) if rec_key != "" &&
+        Some({ rec_key: Some(rec_key), }) if rec_key != "" &&
           rec_key.iter().all(c => c >= '0' && c <= '9') =>
           Some(@model.HopeBookDetail({ rec_key, }))
         _ => None
@@ -316,7 +323,7 @@ fn validate_input(command : String, json : Json) -> @model.CommandInput? {
           ) else {
           None
         }
-        Some(@model.BasketList({ group_key: wire.group_key }))
+        Some(@model.BasketList({ group_key: wire.group_key, }))
       })
     _ => None
   }

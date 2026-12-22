@@ -48,7 +48,7 @@ pub fn logged_out(String) -> Bool
 pub(all) struct BasketGroup {
   key : String?
   name : String?
-  count : Int?
+  count : Int32?
 }
 
 // Type aliases

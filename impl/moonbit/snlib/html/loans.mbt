@@ -29,7 +29,7 @@ pub fn extract_loan_status(
   let loans : Array[@model.LoanItem] = []
   for table in descendants(root, e => e.tag == "table") {
     let headers = descendants(table, e => e.tag == "th").map(text)
-    let indexes : Map[String, Int] = Map([])
+    let indexes : Map[String, Int32] = Map([])
     for i, header in headers {
       let key = if ["서명", "자료명", "도서명", "제목"].any(s => {
           header.contains(s)
@@ -110,5 +110,5 @@ pub fn extract_loan_status(
   } else {
     loans.filter(loan => !returned(loan.return_status))
   }
-  { loans, count: loans.length() }
+  { loans, count: loans.length(), }
 }

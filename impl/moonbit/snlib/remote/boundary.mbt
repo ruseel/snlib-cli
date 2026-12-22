@@ -5,43 +5,49 @@ pub let default_base_url : String = "https://snlib.go.kr"
 pub let search_path : String = "/intro/menu/10041/program/30009/plusSearchResultList.do"
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum HttpMethod {
   Get
   Post(Map[String, String])
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct HttpRequest {
   verb : HttpMethod
   base_url : String
   path : String
   query : Map[String, Array[String]]
   headers : Map[String, String]
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct HttpResponse {
-  status : Int
+  status : Int32
   body : String
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) suberror TransportError {
   Failed(String)
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum RemoteError {
   Network(String)
-  HttpStatus(Int)
+  HttpStatus(Int32)
   Parse(String)
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum SearchResult {
   Success(@model.CatalogueSearch)
   Failure(RemoteError)
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn build_search_request(input : @model.SearchBooksInput) -> HttpRequest {

@@ -72,7 +72,7 @@ test "search CLI renders fixture result as structured JSON data" {
     "{\"keyword\":\"삼국지 2\"}",
     None,
     0UL,
-    _ => ({ status: 200, body: html } : @remote.HttpResponse),
+    _ => ({ status: 200, body: html, } : @remote.HttpResponse),
   )
   assert_eq(result.outcome, Ok)
   inspect(

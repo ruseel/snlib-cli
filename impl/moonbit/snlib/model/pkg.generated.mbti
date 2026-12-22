@@ -3,6 +3,7 @@ package "ruseel/snlib-cli/snlib/model"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
@@ -20,7 +21,7 @@ pub fn normalize_library_code(String) -> String
 
 pub fn normalize_manage_code(String) -> String
 
-pub fn search_books_input(String, manage_codes? : Array[String], page? : Int, per_page? : Int, sort? : String, order? : String) -> SearchBooksInput
+pub fn search_books_input(String, manage_codes? : Array[String], page? : Int32, per_page? : Int32, sort? : String, order? : String) -> SearchBooksInput
 
 pub let session_duration_ms : UInt64
 
@@ -29,36 +30,42 @@ pub fn valid_library_code(String) -> Bool
 pub fn valid_manage_code(String) -> Bool
 
 // Errors
+#derive(Eq, @debug.Debug)
 pub(all) suberror CodeError {
   InvalidManageCode(String)
   InvalidLibraryCode(String)
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) suberror ExtractionError {
   InvalidHtml(String)
   MissingField(String)
   SubmitFailed(String)
-} derive(Eq, @debug.Debug)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct BasketBook {
   title : String
   author : String
   publisher : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct BasketData {
   group_key : String?
   group_name : String?
-  book_count : Int?
+  book_count : Int32?
   books : Array[BasketBook]
-  count : Int
-} derive(Eq, ToJson, @debug.Debug)
+  count : Int32
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct BasketListInput {
   group_key : String?
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct CatalogueBook {
   title : String
   author : String
@@ -66,13 +73,15 @@ pub(all) struct CatalogueBook {
   publication_year : String
   manage_code : String
   registration_number : String
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct CatalogueSearch {
-  total_count : Int
+  total_count : Int32
   items : Array[CatalogueBook]
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CommandData {
   SearchBooksResult(SearchBooksData)
   LoginResult(LoginData)
@@ -85,8 +94,9 @@ pub(all) enum CommandData {
   HopeBookDetailResult(HopeBookDetailData)
   BasketResult(BasketData)
   SubmissionResult(SubmissionData)
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CommandInput {
   Login(LoginInput)
   SearchBooks(SearchBooksInput)
@@ -100,22 +110,25 @@ pub(all) enum CommandInput {
   HopeBookList
   HopeBookDetail(HopeBookDetailInput)
   BasketList(BasketListInput)
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct CommandResult {
   outcome : Outcome
   code : String
   message : String
   data : CommandData?
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct CurrentLoan {
   title : String
   loan_date_text : String
   due_date_text : String
   return_status_text : String
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct HopeBookDefaults {
   email : String
   mobile_no_1 : String
@@ -123,8 +136,9 @@ pub(all) struct HopeBookDefaults {
   mobile_no_3 : String
   phone : String
   fields : Map[String, String]
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct HopeBookDetailData {
   applicant : String?
   phone : String?
@@ -139,39 +153,45 @@ pub(all) struct HopeBookDetailData {
   apply_date : String?
   status : String?
   opinion : String?
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct HopeBookDetailInput {
   rec_key : String
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct HopeBookItem {
   title : String
   library : String
   apply_date : String
   status : String
   rec_key : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct HopeBookListData {
   items : Array[HopeBookItem]
-  count : Int
-} derive(Eq, ToJson, @debug.Debug)
+  count : Int32
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct HopeBookRequestInput {
   manage_code : String?
   request : Map[String, String]
   submit : Bool
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct InterloanPreparation {
   manage_code : String
   registration_number : String
   providing_library_code : String
   appendix_apply : String
   user_key : String
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct InterloanRequestInput {
   manage_code : String
   reg_no : String
@@ -180,13 +200,15 @@ pub(all) struct InterloanRequestInput {
   user_key : String?
   appendix_apply_yn : String
   submit : Bool
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct InterloanStatusData {
   requests : Array[InterloanStatusItem]
-  count : Int
-} derive(Eq, ToJson, @debug.Debug)
+  count : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct InterloanStatusItem {
   title : String
   reg_no : String
@@ -197,13 +219,15 @@ pub(all) struct InterloanStatusItem {
   apply_date : String
   applicant : String
   cancel_key : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct LoanHistoryData {
   loans : Array[LoanHistoryItem]
-  count : Int
-} derive(Eq, ToJson, @debug.Debug)
+  count : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct LoanHistoryItem {
   title : String
   reg_no : String
@@ -213,35 +237,41 @@ pub(all) struct LoanHistoryItem {
   return_status : String
   loan_date : String
   return_date : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct LoanItem {
   title : String
   loan_date : String
   due_date : String
   return_status : String
   renewable : Bool?
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct LoanStatusData {
   loans : Array[LoanItem]
-  count : Int
-} derive(Eq, ToJson, @debug.Debug)
+  count : Int32
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct LoanStatusInput {
   include_history : Bool
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct LoginData {
   authenticated : Bool
   user_id : String
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct LoginInput {
   user_id : String
   password : String
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct MyInfoData {
   user_id : String
   member_no : String?
@@ -250,8 +280,9 @@ pub(all) struct MyInfoData {
   privacy_expiry_date : String?
   phone : String?
   email : String?
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Outcome {
   Ok
   InvalidInput
@@ -260,13 +291,15 @@ pub(all) enum Outcome {
   Blocked
   RemoteError
   SubmitFailed
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ReservationData {
   reservations : Array[ReservationItem]
-  count : Int
-} derive(Eq, ToJson, @debug.Debug)
+  count : Int32
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct ReservationItem {
   title : String
   reg_no : String
@@ -274,47 +307,53 @@ pub(all) struct ReservationItem {
   reservation_expiry : String
   status : String
   library : String
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct SearchBooksData {
   items : Array[CatalogueBook]
-  page : Int
-  total_count : Int
-} derive(Eq, @debug.Debug)
+  page : Int32
+  total_count : Int32
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct SearchBooksInput {
   keyword : String
   manage_codes : Array[String]
-  page : Int
-  per_page : Int
+  page : Int32
+  per_page : Int32
   sort : String
   order : String
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) struct Session {
   patron_id : String
   authenticated_at_ms : UInt64
   remembered : Bool
   status : SessionStatus
-} derive(Eq, @debug.Debug)
+}
 pub fn Session::is_usable(Self, UInt64) -> Bool
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SessionStatus {
   Active
   Expired
   Rejected
-} derive(Eq, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct SubmissionData {
   prepared_payload : Map[String, String]
   submit_attempted : Bool
   result_message : String?
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SubmissionEvidence {
   Submitted(String)
   SubmitFailed(String)
-} derive(Eq, @debug.Debug)
+}
 
 // Type aliases
 

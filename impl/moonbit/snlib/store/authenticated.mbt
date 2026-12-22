@@ -1,20 +1,22 @@
 ///|
+#derive(Eq, Debug)
 pub(all) struct AuthenticatedSession {
   session : @model.Session
   base_url : String
   cookies : Array[String]
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(FromJson)
 struct AuthenticatedWire {
-  version : Int
+  version : Int32
   patron_id : String
   authenticated_at_ms : Double
   remembered : Bool
   status : String
   base_url : String
   cookies : Array[String]
-} derive(FromJson)
+}
 
 ///|
 fn valid_cookie_records(cookies : Array[String]) -> Bool {
@@ -77,7 +79,7 @@ pub fn load_authenticated_at(path : String) -> AuthenticatedSession? {
   Some({
     session: {
       patron_id: wire.patron_id,
-      authenticated_at_ms: UInt64::trunc_double(wire.authenticated_at_ms),
+      authenticated_at_ms: wire.authenticated_at_ms.to_uint64(),
       remembered: true,
       status: Active,
     },

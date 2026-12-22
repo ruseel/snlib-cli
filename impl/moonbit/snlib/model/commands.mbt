@@ -1,42 +1,46 @@
 ///|
+#derive(Eq, Debug)
 pub(all) struct LoginInput {
   user_id : String
   password : String
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct SearchBooksInput {
   keyword : String
   manage_codes : Array[String]
-  page : Int
-  per_page : Int
+  page : Int32
+  per_page : Int32
   sort : String
   order : String
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn search_books_input(
   keyword : String,
-  manage_codes? : Array[String] = [],
-  page? : Int = 1,
-  per_page? : Int = 10,
-  sort? : String = "SIMILAR",
-  order? : String = "DESC",
+  manage_codes~ : Array[String] = [],
+  page~ : Int32 = 1,
+  per_page~ : Int32 = 10,
+  sort~ : String = "SIMILAR",
+  order~ : String = "DESC",
 ) -> SearchBooksInput {
-  { keyword, manage_codes, page, per_page, sort, order }
+  { keyword, manage_codes, page, per_page, sort, order, }
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct LoanStatusInput {
   include_history : Bool
-} derive(Eq, Debug)
+}
 
 ///|
-pub fn loan_status_input(include_history? : Bool = false) -> LoanStatusInput {
+pub fn loan_status_input(include_history~ : Bool = false) -> LoanStatusInput {
   { include_history, }
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct InterloanRequestInput {
   manage_code : String
   reg_no : String
@@ -45,7 +49,7 @@ pub(all) struct InterloanRequestInput {
   user_key : String?
   appendix_apply_yn : String
   submit : Bool
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn interloan_request_input(
@@ -54,8 +58,8 @@ pub fn interloan_request_input(
   apl_lib_code : String,
   give_lib_code? : String,
   user_key? : String,
-  appendix_apply_yn? : String = "N",
-  submit? : Bool = false,
+  appendix_apply_yn~ : String = "N",
+  submit~ : Bool = false,
 ) -> InterloanRequestInput {
   {
     manage_code,
@@ -69,23 +73,27 @@ pub fn interloan_request_input(
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct HopeBookRequestInput {
   manage_code : String?
   request : Map[String, String]
   submit : Bool
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct HopeBookDetailInput {
   rec_key : String
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct BasketListInput {
   group_key : String?
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum CommandInput {
   Login(LoginInput)
   SearchBooks(SearchBooksInput)
@@ -99,4 +107,4 @@ pub(all) enum CommandInput {
   HopeBookList
   HopeBookDetail(HopeBookDetailInput)
   BasketList(BasketListInput)
-} derive(Eq, Debug)
+}

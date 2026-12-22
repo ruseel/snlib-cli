@@ -1,17 +1,19 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum SessionStatus {
   Active
   Expired
   Rejected
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct Session {
   patron_id : String
   authenticated_at_ms : UInt64
   remembered : Bool
   status : SessionStatus
-} derive(Eq, Debug)
+}
 
 ///|
 pub let session_duration_ms : UInt64 = 3UL * 60UL * 60UL * 1000UL

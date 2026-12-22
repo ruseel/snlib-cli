@@ -1,4 +1,5 @@
 ///|
+#derive(Eq, Debug)
 pub(all) enum Outcome {
   Ok
   InvalidInput
@@ -7,22 +8,25 @@ pub(all) enum Outcome {
   Blocked
   RemoteError
   SubmitFailed
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct SearchBooksData {
   items : Array[CatalogueBook]
-  page : Int
-  total_count : Int
-} derive(Eq, Debug)
+  page : Int32
+  total_count : Int32
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct LoginData {
   authenticated : Bool
   user_id : String
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct MyInfoData {
   user_id : String
   member_no : String?
@@ -31,9 +35,10 @@ pub(all) struct MyInfoData {
   privacy_expiry_date : String?
   phone : String?
   email : String?
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum CommandData {
   SearchBooksResult(SearchBooksData)
   LoginResult(LoginData)
@@ -46,15 +51,16 @@ pub(all) enum CommandData {
   HopeBookDetailResult(HopeBookDetailData)
   BasketResult(BasketData)
   SubmissionResult(SubmissionData)
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct CommandResult {
   outcome : Outcome
   code : String
   message : String
   data : CommandData?
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn command_result(
@@ -63,5 +69,5 @@ pub fn command_result(
   message : String,
   data? : CommandData,
 ) -> CommandResult {
-  { outcome, code, message, data }
+  { outcome, code, message, data, }
 }

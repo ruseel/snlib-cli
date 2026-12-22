@@ -56,7 +56,7 @@ test "transport and HTTP failures remain distinct" {
   let network = @remote.search_books(input, _ => raise @remote.Failed("offline"))
   assert_eq(network, Failure(Network("offline")))
   let non_2xx = @remote.search_books(input, _ => {
-    ({ status: 503, body: "unavailable" } : @remote.HttpResponse)
+    ({ status: 503, body: "unavailable", } : @remote.HttpResponse)
   })
   assert_eq(non_2xx, Failure(HttpStatus(503)))
 }
@@ -65,7 +65,7 @@ test "transport and HTTP failures remain distinct" {
 test "malformed search HTML is a parse failure" {
   let result = @remote.search_books(@model.search_books_input("moonbit"), _ => {
     (
-      { status: 200, body: "<html><body>broken</body></html>" } :
+      { status: 200, body: "<html><body>broken</body></html>", } :
       @remote.HttpResponse)
   })
   assert_true(result is Failure(Parse(_)))
