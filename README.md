@@ -15,7 +15,7 @@ clawhub install snlib-cli
 
 The CLI is a MoonBit program compiled to Wasm and run with
 [moonx](https://www.moonbitlang.com/download):
-`moonx ruseel/snlib-cli/cmd/snlib-cli@0.3.0 -- <command>`. The skill launcher
+`moonx ruseel/snlib-cli/cmd/snlib-cli@0.3.1 -- <command>`. The skill launcher
 runs the pinned package version for you.
 
 ### Requirements
