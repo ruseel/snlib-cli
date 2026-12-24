@@ -6,7 +6,7 @@ typed `data`. Field names use snake_case. Inspect the envelope: command failures
 currently do not set a nonzero process exit code.
 
 The CLI is a MoonBit Wasm package run with moonx:
-`moonx ruseel/snlib-cli/cmd/snlib-cli@0.2.0 -- <command>`. The published
+`moonx ruseel/snlib-cli/cmd/snlib-cli@0.3.0 -- <command>`. The published
 `impl/skills/snlib-cli/scripts/snlib-cli.sh` launcher runs the pinned
 coordinate from `references/moonx-package.txt`; it requires Bash and MoonBit.
 

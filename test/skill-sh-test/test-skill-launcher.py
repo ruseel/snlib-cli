@@ -10,7 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 LAUNCHER = ROOT / "impl/skills/snlib-cli/scripts/snlib-cli.sh"
-PACKAGE = "ruseel/snlib-cli/cmd/snlib-cli@0.2.0"
+PACKAGE = "ruseel/snlib-cli/cmd/snlib-cli@0.3.0"
 
 
 class LauncherTest(unittest.TestCase):
