@@ -25,6 +25,8 @@ printf '%s\n' '{"keyword":"키워드","manage_codes":["MA"],"page":1,"per_page":
 ```
 
 Use an array for `manage_codes`. See `manage-code.md` for mappings.
+Each result item includes `registration_number` and `call_number`
+(청구기호, the shelf location; empty when the catalogue has none).
 
 ## Account reads
 

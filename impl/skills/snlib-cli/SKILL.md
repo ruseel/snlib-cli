@@ -81,6 +81,8 @@ Read `{baseDir}/references/commands.md` for JSON patterns.
   network access to the Mooncakes registry.
 - JSON/input errors: pipe one JSON object; check `references/commands.md`.
 - `session-missing`, `session-expired`, or `session-rejected`: log in again.
+- Login uses the library ID login form, not the government Any-ID
+  (OIDC) flow; no Any-ID account is needed.
 - `session-origin-mismatch`: log in for the selected server.
 - `submit-failed`: the response did not confirm submission; inspect status before retry.
 - `session-save-failed`: fix config-directory access; after a write, check status

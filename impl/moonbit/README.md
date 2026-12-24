@@ -5,7 +5,7 @@ with moonx:
 
 ```bash
 printf '%s\n' '{"keyword":"삼국지"}' |
-  moonx ruseel/snlib-cli/cmd/snlib-cli@0.3.1 -- search-books
+  moonx ruseel/snlib-cli/cmd/snlib-cli@0.3.2 -- search-books
 ```
 
 Commands take exactly one JSON object on stdin and return one JSON result.
