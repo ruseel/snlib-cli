@@ -22,6 +22,9 @@ version is `moon -C impl/moonbit publish` (mooncakes) plus
 - `login`: `{"user_id":"YOUR_ID","password":"YOUR_PASSWORD"}`. Feed credentials
   from a private file (0600), not arguments or shell history. Login is confirmed
   with an independent account-page request. Passwords are not saved.
+  Login uses the library ID login form (`loginType=id` on
+  `www.snlib.go.kr`), not the government Any-ID (OIDC) flow that the
+  plain login page now redirects through.
 - `search-books`: `{"keyword":"키워드"}`. Optional `manage_codes` (array),
   `page`, `per_page`, `sort`, and `order`. Pagination must be positive.
   Public search does not inherit account cookies. Each result item

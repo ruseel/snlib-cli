@@ -27,6 +27,7 @@ EMPTY = "<html><p class='rtitle'><strong class='themeFC'>0건</strong></p><ul cl
 ACCOUNT = (ROOT / "test/fixtures/snlib/my-info/page.html").read_bytes()
 DUMMY_PASSWORD = "dummy&+비밀번호 =?"
 LOGIN_PAGE = "/intro/memberLogin.do"
+LOGIN_PAGE_REQUEST = "/intro/memberLogin.do?loginType=id"
 LOGIN_POST = "/intro/menu/10068/program/30025/memberLoginProc.do"
 LOGIN_VERIFY = "/intro/menu/10060/program/30019/mypage/loanStatusList.do"
 MY_INFO = "/intro/menu/10055/program/30017/mypage/myInfo.do"
@@ -231,7 +232,7 @@ class WasmHttpTest(WasmCliTest):
         self.assertEqual(query["searchSort"], ["TITLE"])
         self.assertEqual(query["searchOrder"], ["ASC"])
         self.assertEqual(headers["User-Agent"], "Mozilla/5.0 snlib-lib")
-        self.assertEqual(headers["Referer"], "https://snlib.go.kr/intro/main/index.do")
+        self.assertEqual(headers["Referer"], "https://www.snlib.go.kr/intro/main/index.do")
 
     def test_default_all_libraries(self):
         self.assertEqual(self.run_cli()["outcome"], "ok")
@@ -328,11 +329,11 @@ class WasmAccountTest(WasmCliTest):
         result = self.login()
         self.assertEqual(result["code"], "login-ok")
         self.assertEqual(result["data"], {"authenticated": True, "user_id": "fixture-reader"})
-        self.assertEqual([path for path, _ in self.server.requests], [LOGIN_PAGE, LOGIN_POST, LOGIN_VERIFY])
+        self.assertEqual([path for path, _ in self.server.requests], [LOGIN_PAGE_REQUEST, LOGIN_POST, LOGIN_VERIFY])
         form = self.server.forms[0]
         self.assertEqual(form["userId"], ["fixture-reader"])
         self.assertEqual(form["password"], [DUMMY_PASSWORD])
-        self.assertEqual(form["returnUrl"], ["aHR0cHM6Ly9zbmxpYi5nby5rci9pbnRyby9pbmRleC5kbw=="])
+        self.assertEqual(form["returnUrl"], [""])
         self.assertIn("application/x-www-form-urlencoded", self.server.requests[1][1]["Content-Type"])
         saved = self.saved_session()
         self.assertEqual(saved["version"], 2)
@@ -431,7 +432,7 @@ class WasmAccountTest(WasmCliTest):
     def test_post_redirect_never_replays_credentials(self):
         self.server.mode = "login-redirect"
         self.assertEqual(self.login()["outcome"], "ok")
-        self.assertEqual([path for path, _ in self.server.requests], [LOGIN_PAGE, LOGIN_POST, LOGIN_VERIFY])
+        self.assertEqual([path for path, _ in self.server.requests], [LOGIN_PAGE_REQUEST, LOGIN_POST, LOGIN_VERIFY])
         self.assertEqual(len(self.server.forms), 1)
 
     def test_login_errors_and_unconfirmed_authentication(self):

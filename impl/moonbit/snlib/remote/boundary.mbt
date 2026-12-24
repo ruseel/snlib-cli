@@ -1,5 +1,8 @@
 ///|
-pub let default_base_url : String = "https://snlib.go.kr"
+// The apex host redirects to www, and session cookies are host-only for
+// www.snlib.go.kr, so every request must start on www to keep the cookie
+// jar and the request host in agreement.
+pub let default_base_url : String = "https://www.snlib.go.kr"
 
 ///|
 pub let search_path : String = "/intro/menu/10041/program/30009/plusSearchResultList.do"
@@ -101,7 +104,7 @@ pub fn build_search_request(input : @model.SearchBooksInput) -> HttpRequest {
     query,
     headers: {
       "User-Agent": "Mozilla/5.0 snlib-lib",
-      "Referer": "https://snlib.go.kr/intro/main/index.do",
+      "Referer": default_base_url + "/intro/main/index.do",
     },
   }
 }

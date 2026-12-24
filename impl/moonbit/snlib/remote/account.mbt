@@ -1,5 +1,8 @@
 ///|
-pub let login_page_path : String = "/intro/memberLogin.do"
+// Without loginType=id the login page redirects through the government
+// Any-ID (OIDC) flow and never shows the ID/password form. The ID login
+// form is still served at this address and posts to login_submit_path.
+pub let login_page_path : String = "/intro/memberLogin.do?loginType=id"
 
 ///|
 pub let login_submit_path : String = "/intro/menu/10068/program/30025/memberLoginProc.do"
@@ -60,7 +63,7 @@ pub async fn login(
     account_request(
       login_submit_path,
       Post({
-        "returnUrl": "aHR0cHM6Ly9zbmxpYi5nby5rci9pbnRyby9pbmRleC5kbw==",
+        "returnUrl": "",
         "userId": input.user_id,
         "password": input.password,
       }),

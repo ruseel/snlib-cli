@@ -1,5 +1,5 @@
 ///|
-async test "login follows the Clojure three-request contract and verifies authentication" {
+async test "login uses the ID login page and verifies authentication" {
   let requests : Array[@remote.HttpRequest] = []
   let result = @remote.login({ user_id: "reader", password: "dummy-secret", }, request => {
     requests.push(request)
@@ -18,10 +18,11 @@ async test "login follows the Clojure three-request contract and verifies authen
   guard requests[1].verb is Post(form) else { fail("expected login form POST") }
   assert_eq(form["userId"], "reader")
   assert_eq(form["password"], "dummy-secret")
-  assert_eq(
-    form["returnUrl"],
-    "aHR0cHM6Ly9zbmxpYi5nby5rci9pbnRyby9pbmRleC5kbw==",
-  )
+  assert_eq(form["returnUrl"], "")
+  // The plain login page redirects through Any-ID (OIDC); the ID login
+  // form lives behind loginType=id on the www host.
+  assert_eq(@remote.login_page_path, "/intro/memberLogin.do?loginType=id")
+  assert_eq(requests[0].base_url, "https://www.snlib.go.kr")
   assert_eq(requests[2].path, @remote.login_verify_path)
   assert_eq(requests[2].verb, Get)
 }

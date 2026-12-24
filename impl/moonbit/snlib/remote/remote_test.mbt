@@ -9,7 +9,7 @@ async test "search request matches Clojure endpoint defaults and headers" {
     @model.search_books_input("삼국지"),
   )
   assert_eq(request.verb, Get)
-  assert_eq(request.base_url, "https://snlib.go.kr")
+  assert_eq(request.base_url, "https://www.snlib.go.kr")
   assert_eq(
     request.path,
     "/intro/menu/10041/program/30009/plusSearchResultList.do",
@@ -17,7 +17,7 @@ async test "search request matches Clojure endpoint defaults and headers" {
   assert_eq(request.headers["User-Agent"], "Mozilla/5.0 snlib-lib")
   assert_eq(
     request.headers["Referer"],
-    "https://snlib.go.kr/intro/main/index.do",
+    "https://www.snlib.go.kr/intro/main/index.do",
   )
   assert_eq(value(request, "searchKeyword"), ["삼국지"])
   assert_eq(value(request, "preSearchKeyword"), ["삼국지"])
