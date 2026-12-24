@@ -217,6 +217,7 @@ class WasmHttpTest(WasmCliTest):
         self.assertEqual(data["items"][0]["title"], "삼국지 1")
         self.assertEqual(data["items"][0]["manage_code"], "MG")
         self.assertEqual(data["items"][0]["registration_number"], "FIC000000101")
+        self.assertEqual(data["items"][0]["call_number"], "823.5-ㄴ23ㅅ-1")
         path, headers = self.server.requests[0]
         url = urlsplit(path)
         self.assertEqual(url.path, "/intro/menu/10041/program/30009/plusSearchResultList.do")

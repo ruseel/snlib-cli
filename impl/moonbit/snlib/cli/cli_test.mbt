@@ -78,7 +78,7 @@ async test "search CLI renders fixture result as structured JSON data" {
   inspect(
     @cli.render(result),
     content=(
-      #|{"outcome":"ok","code":"search-ok","message":"Catalogue search completed.","data":{"items":[{"title":"삼국지 2, 적벽대전","author":"나관중 지음 ; 테스트번역 옮김","publisher":"가상출판사","publication_year":"2024","manage_code":"MP","registration_number":"FIC000000202"}],"page":1,"total_count":1}}
+      #|{"outcome":"ok","code":"search-ok","message":"Catalogue search completed.","data":{"items":[{"title":"삼국지 2, 적벽대전","author":"나관중 지음 ; 테스트번역 옮김","publisher":"가상출판사","publication_year":"2024","manage_code":"MP","registration_number":"FIC000000202","call_number":"823.5-ㄴ23ㅅ-2"}],"page":1,"total_count":1}}
     ),
   )
 }

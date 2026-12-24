@@ -80,6 +80,21 @@ fn after_label(source : String, label : String) -> String {
 }
 
 ///|
+// The call-number span also contains the "위치출력" (print location) link,
+// so its text ends with that label. Strip only that suffix: a call number
+// may itself contain spaces (e.g. a copy mark such as "c.2").
+fn call_number(source : String) -> String {
+  guard source.split_once(":") is Some((_, content)) else { return "" }
+  let value = content.trim().to_owned()
+  let print_label = "위치출력"
+  if value.has_suffix(print_label) {
+    value[0:value.length() - print_label.length()].to_owned().trim().to_owned()
+  } else {
+    value
+  }
+}
+
+///|
 fn decimal(source : String) -> Int32 {
   source.fold(init=0, (n, c) => {
     if c >= '0' && c <= '9' {
@@ -230,6 +245,11 @@ pub fn extract_catalogue(
         .unwrap_or(""),
         manage_code: manage,
         registration_number: registration,
+        call_number: spans
+        .iter()
+        .find_first(s => s.has_prefix("청구기호"))
+        .map(call_number)
+        .unwrap_or(""),
       }
       Some(item)
     })

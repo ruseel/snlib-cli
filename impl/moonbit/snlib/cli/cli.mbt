@@ -79,6 +79,7 @@ fn catalogue_book_json(book : @model.CatalogueBook) -> Json {
     "publication_year": Json::string(book.publication_year),
     "manage_code": Json::string(book.manage_code),
     "registration_number": Json::string(book.registration_number),
+    "call_number": Json::string(book.call_number),
   })
 }
 

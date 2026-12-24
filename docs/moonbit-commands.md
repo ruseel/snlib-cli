@@ -24,7 +24,9 @@ version is `moon -C impl/moonbit publish` (mooncakes) plus
   with an independent account-page request. Passwords are not saved.
 - `search-books`: `{"keyword":"키워드"}`. Optional `manage_codes` (array),
   `page`, `per_page`, `sort`, and `order`. Pagination must be positive.
-  Public search does not inherit account cookies.
+  Public search does not inherit account cookies. Each result item
+  includes `registration_number` and `call_number` (청구기호, the shelf
+  call number; empty when the result page does not show one).
 
 ## Account queries
 

@@ -15,6 +15,7 @@ pub(all) struct CatalogueBook {
   publication_year : String
   manage_code : String
   registration_number : String
+  call_number : String
 }
 
 ///|

@@ -12,7 +12,7 @@
     "successful": true,
     "total_count": 12,
     "returned_item_count": 10,
-    "first_item": {"title": "삼국지 1", "author": "나관중 지음", "publisher": "가상출판사", "publication_year": "2024", "manage_code": "MG", "registration_number": "FIC000000101"},
-    "last_item": {"title": "삼국지 1", "author": "나관중 지음", "publisher": "가상출판사", "publication_year": "2024", "manage_code": "MB", "registration_number": "FIC000000110"}
+    "first_item": {"title": "삼국지 1", "author": "나관중 지음", "publisher": "가상출판사", "publication_year": "2024", "manage_code": "MG", "registration_number": "FIC000000101", "call_number": "823.5-ㄴ23ㅅ-1"},
+    "last_item": {"title": "삼국지 1", "author": "나관중 지음", "publisher": "가상출판사", "publication_year": "2024", "manage_code": "MB", "registration_number": "FIC000000110", "call_number": "823.5-ㄴ23ㅅ-1"}
   }
 }

@@ -19,8 +19,10 @@ test "catalogue preserves fixture order and external total" {
   assert_eq(result.items.length(), 10)
   assert_eq(result.items[0].registration_number, "FIC000000101")
   assert_eq(result.items[0].manage_code, "MG")
+  assert_eq(result.items[0].call_number, "823.5-ㄴ23ㅅ-1")
   assert_eq(result.items[9].registration_number, "FIC000000110")
   assert_eq(result.items[9].manage_code, "MB")
+  assert_eq(result.items[9].call_number, "823.5-ㄴ23ㅅ-1")
 }
 
 ///|
@@ -35,6 +37,27 @@ test "catalogue extracts hope target identity" {
   assert_eq(result.items[0].title, "삼국지 2, 적벽대전")
   assert_eq(result.items[0].manage_code, "MP")
   assert_eq(result.items[0].registration_number, "FIC000000202")
+  assert_eq(result.items[0].call_number, "823.5-ㄴ23ㅅ-2")
+}
+
+///|
+test "catalogue call number drops print label but keeps inner spaces" {
+  let result = @html.extract_catalogue(
+    (
+      #|<p class="rtitle"><strong class="themeFC">3건</strong></p>
+      #|<ul class="resultList imageType">
+      #|<li><dt class="tit"><a>Copy</a></dt><dd class="author">
+      #|<span>청구기호: 813.6-김12ㅅ c.2 <a href="#btn">위치출력</a></span></dd></li>
+      #|<li><dt class="tit"><a>No print link</a></dt><dd class="author">
+      #|<span>청구기호 : 005.1-ㅌ123</span></dd></li>
+      #|<li><dt class="tit"><a>Missing</a></dt><dd class="author"></dd></li>
+      #|</ul>
+    ),
+  )
+  assert_eq(result.items.length(), 3)
+  assert_eq(result.items[0].call_number, "813.6-김12ㅅ c.2")
+  assert_eq(result.items[1].call_number, "005.1-ㅌ123")
+  assert_eq(result.items[2].call_number, "")
 }
 
 ///|
